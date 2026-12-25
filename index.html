@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>追跡ポータル | 全コード同時追跡</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:linear-gradient(180deg,#dff3ff 0,#fff 55%);color:#17324a;padding-bottom:96px;overflow-x:hidden}
+.wrap{max-width:560px;margin:0 auto;padding:16px;width:100%}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px 14px;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:900;letter-spacing:.02em}.logo span{color:#0098d8}
+.badge{background:#fff3b0;border:1px solid #ffd93d;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.hero{background:linear-gradient(135deg,#ffe45c,#fff2a8 55%,#bdeaff);border-radius:26px;padding:24px 20px;box-shadow:0 12px 30px rgba(0,120,180,.14)}
+.hero h1{margin:0 0 10px;font-size:clamp(25px,7vw,36px);line-height:1.18;overflow-wrap:anywhere}
+.hero p{margin:0;line-height:1.7;font-weight:600}
+.card{background:#fff;border:1px solid #dceef8;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 8px 24px rgba(0,90,140,.08);min-width:0}
+.card.inner{box-shadow:none;margin:10px 0;background:#f7fcff}
+h2{margin:0 0 8px;font-size:21px}h3{margin:16px 0 8px;font-size:16px}
+.guide{background:#eef8ff;border-left:5px solid #19a7e8;border-radius:12px;padding:12px;line-height:1.65;font-size:14px;overflow-wrap:anywhere}
+.warn{background:#fff8cf;border-left:5px solid #ffd93d;border-radius:12px;padding:12px;line-height:1.65;font-size:14px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:16px;padding:14px 12px;font-weight:900;font-size:15px;cursor:pointer;background:#eaf6ff;color:#075b83;font-family:inherit;min-width:0}
+button.primary{background:#ffd93d;color:#17324a;box-shadow:0 6px 16px rgba(255,190,0,.35)}
+button.blue{background:#19a7e8;color:#fff}
+button:disabled{opacity:.55;cursor:wait}
+button:active{transform:scale(.98)}
+a.btn{display:block;text-align:center;text-decoration:none;border-radius:16px;padding:14px 12px;font-weight:900;font-size:15px;background:#19a7e8;color:#fff;overflow-wrap:anywhere}
+a.btn.yellow{background:#ffd93d;color:#17324a}
+label{display:block;font-weight:800;margin:14px 0 6px;font-size:14px}
+input,select,textarea{width:100%;min-height:50px;border:1.5px solid #c9e4f3;background:#f7fcff;border-radius:14px;padding:12px;font-size:16px;color:#17324a;font-family:inherit}
+textarea{min-height:132px;resize:vertical;line-height:1.6;text-transform:uppercase}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.small{font-size:13px;color:#5b7488;line-height:1.65;overflow-wrap:anywhere}
+.msg{margin-top:12px;padding:12px;border-radius:12px;display:none;line-height:1.6;font-weight:700;overflow-wrap:anywhere}
+.msg.ok{display:block;background:#e9fbef;color:#087443}
+.msg.err{display:block;background:#fff0f0;color:#c62828}
+.msg.info{display:block;background:#eef8ff;color:#075b83}
+.page{display:none}.page.on{display:block}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.steps.four{grid-template-columns:repeat(4,1fr)}
+.step{text-align:center;background:#eef8ff;border-radius:12px;padding:10px 2px;font-size:12px;font-weight:800;line-height:1.45;overflow-wrap:anywhere}
+.step.on{background:#ffd93d}.step.now{background:#19a7e8;color:#fff}.step.done{background:#ffe45c}
+.code{font-size:clamp(18px,5.4vw,24px);font-weight:950;letter-spacing:.06em;text-align:center;background:#fff8cf;border:2px dashed #ffd93d;border-radius:16px;padding:14px;overflow-wrap:anywhere;word-break:break-all}
+.typebadge{display:inline-block;background:#bdeaff;color:#075b83;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:900;margin-bottom:8px}
+.typebadge.yellow{background:#ffd93d;color:#17324a}
+.result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.status-now{font-size:17px;font-weight:950;margin:10px 0 4px;overflow-wrap:anywhere}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:0}
+th,td{padding:11px 8px;border-bottom:1px solid #e3f0f8;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{background:#eef8ff;white-space:nowrap}
+.timeline{margin-top:12px}
+.event{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;position:relative;padding:0 0 16px}
+.event:before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:#cfeaf8}
+.event:last-child:before{display:none}
+.dot{width:24px;height:24px;border-radius:50%;background:#d7edf8;border:4px solid #fff;box-shadow:0 0 0 2px #b9dff2;z-index:1}
+.event.done .dot{background:#ffd93d}.event.now .dot{background:#19a7e8}
+.spinner-wrap{text-align:center;padding:18px 8px}
+.spinner{width:58px;height:58px;margin:0 auto 14px;border-radius:50%;border:7px solid #bdeaff;border-top-color:#ffd93d;border-right-color:#19a7e8;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress{height:12px;background:#eef8ff;border-radius:999px;overflow:hidden;margin:12px 0 6px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,#ffd93d,#19a7e8);border-radius:999px;transition:width .1s linear}
+.count{font-size:30px;font-weight:950}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;width:min(520px,calc(100% - 20px));background:rgba(255,255,255,.97);border:1px solid #dceef8;border-radius:22px;box-shadow:0 10px 30px rgba(0,70,110,.18);display:grid;grid-template-columns:repeat(4,1fr);padding:7px;z-index:20}
+nav button{background:transparent;padding:10px 1px;border-radius:15px;font-size:12px;white-space:nowrap;color:#17324a}
+nav button.on{background:#ffd93d}
+img.preview{max-width:100%;height:auto;border-radius:14px;margin-top:10px;display:none}
+.history-btn{width:100%;text-align:left;margin:6px 0;overflow-wrap:anywhere}
+@media(max-width:390px){.row,.grid{grid-template-columns:1fr}.steps.four{grid-template-columns:repeat(2,1fr)}nav button{font-size:11px}.wrap{padding:12px}.card{padding:15px}.logo{font-size:21px}}
+</style></head><body><div class="wrap">
+
+<header><div class="logo">追跡<span>ポータル</span></div><div class="badge">全コード同時追跡</div></header>
+
+<section id="page-home" class="page on">
+ <div class="hero"><h1>全部の荷物を、<br>まとめて追える。</h1>
+ <p>NK・DR・CN・WQPUER・KSFD・WQYIOXRY の全コードに対応。1行に1コードずつ入れるだけで、全部同時に状況を表示します。</p></div>
+ <div class="card"><h2>何をしますか？</h2>
+ <p class="guide">追跡コードを複数行まとめて入力できます。コードの種類は自動で判定し、種類ごとに案内します。</p>
+ <div class="grid" style="margin-top:12px"><button class="primary" onclick="showPage('track')">追跡する</button><button class="blue" onclick="showPage('account')">アカウント</button></div>
+ <div class="grid" style="margin-top:10px"><button onclick="showPage('guide')">コードの案内</button><button onclick="showPage('account')">安全なファイル送信</button></div></div>
+ <div class="card"><h2>対応コード</h2>
+ <div class="steps four">
+  <div class="step on">NK<br>荷急運輸・国内</div><div class="step">DR<br>デリバリーナウ</div>
+  <div class="step">CN<br>中国</div><div class="step">WQPUER<br>輸送エクスペディ</div>
+  <div class="step">KSFD<br>快速发货</div><div class="step">WQYIOXRY<br>日本中速</div>
+  <div class="step on">複数行<br>同時表示</div><div class="step">自動判定<br>種類を表示</div>
+ </div>
+ <p class="small">WQPUERはサーバーで状況を取得します。WQYIOXRY（日本中速）は追跡に10秒かかります。NK・DR・CNは荷急運輸の追跡画面へ案内します。</p></div>
+</section>
+
+<section id="page-track" class="page">
+ <div class="card"><h2>全コード同時追跡</h2>
+ <p class="guide">1行に1コードずつ入力してください（NK／DR／CN／WQPUER／KSFD／WQYIOXRY）。「全部同時に追跡する」を押すと、全部のカードを同時に出して、それぞれ状況を表示します。WQYIOXRY（日本中速）だけ10秒かかります。</p>
+ <label for="codes">追跡コード（1行に1件）</label>
+ <textarea id="codes" placeholder="NK12345678&#10;DR87654321&#10;CN12345678&#10;WQPUER000000000&#10;KSFD000000000&#10;WQYIOXRY000000000" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea>
+ <button id="trackBtn" class="primary" style="width:100%;margin-top:12px" onclick="trackAll()">全部同時に追跡する</button>
+ <div id="trackMsg" class="msg"></div>
+ <div id="summary"></div>
+ <div id="results"></div></div>
+ <div class="card"><h2>最近追跡したコード</h2><div id="historyList"><p class="small">まだありません。</p></div>
+ <button style="width:100%;margin-top:8px" onclick="clearHistory()">履歴を消す</button></div>
+</section>
+
+<section id="page-account" class="page">
+ <div class="card"><h2>アカウント・認証</h2>
+ <p class="guide">ニックネーム・メールアドレス・パスワード（6文字以上）を入力して「認証コードを送る」を押すと、認証コードをメールで送ります。コードは画面に表示されません。登録情報はこの端末内に保存されます。</p>
+ <div id="accountState" class="small" style="margin-top:10px"></div>
+ <label for="nick">ニックネーム</label><input id="nick" autocomplete="nickname">
+ <label for="email">メールアドレス</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+ <label for="pass">パスワード（6文字以上）</label><input id="pass" type="password" autocomplete="new-password">
+ <button class="primary" style="width:100%;margin-top:14px" onclick="sendAuth()">認証コードを送る</button>
+ <label for="authCode">認証コード（6桁）</label><input id="authCode" inputmode="numeric" maxlength="6" placeholder="メールに届いた6桁">
+ <div class="small" id="authTimer"></div>
+ <div class="row" style="margin-top:10px"><button class="blue" onclick="verifyAuth()">認証して登録</button><button onclick="sendAuth(true)">再送信</button></div>
+ <button style="width:100%;margin-top:10px" onclick="login()">ログイン</button>
+ <button style="width:100%;margin-top:10px" onclick="logout()">ログアウト</button>
+ <div id="accountMsg" class="msg"></div></div>
+
+ <div class="card"><h2>安全なファイル送信</h2>
+ <p class="guide">画像（PNG・JPEG・WebP）またはPDF、2MBまで。外部へ送信せず、この端末内だけに保存します。保存したファイルは下に表示され、削除もできます。</p>
+ <label for="fileInput">ファイルを選ぶ</label>
+ <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,application/pdf">
+ <button class="blue" style="width:100%;margin-top:12px" onclick="saveFile()">端末内に安全に保存</button>
+ <img id="filePreview" class="preview" alt="選択した画像のプレビュー">
+ <div id="savedFileInfo" class="small" style="margin-top:10px"></div>
+ <button id="deleteFileBtn" style="width:100%;margin-top:8px;display:none" onclick="deleteFile()">保存したファイルを削除</button>
+ <div id="fileMsg" class="msg"></div></div>
+</section>
+
+<section id="page-guide" class="page">
+ <div class="card"><h2>コードの案内</h2>
+ <p class="guide">コードの先頭の文字で種類を自動判定します。判定結果は各カードに表示されます。</p>
+ <div class="tablewrap"><table>
+ <tr><th>コード</th><th>種類</th><th>このサイトでの表示</th></tr>
+ <tr><td><b>NK</b>＋数字</td><td>荷急運輸（国内）</td><td>種類判定＋荷急運輸の追跡画面へのリンク案内</td></tr>
+ <tr><td><b>DR</b>＋数字</td><td>デリバリーナウ</td><td>種類判定＋荷急運輸の追跡画面へのリンク案内</td></tr>
+ <tr><td><b>CN</b>＋数字</td><td>中国</td><td>種類判定＋荷急運輸の追跡画面へのリンク案内</td></tr>
+ <tr><td><b>WQPUER</b>＋数字9桁</td><td>輸送エクスペディ（中間追跡）</td><td>サーバーで状況を取得して全段階を表示</td></tr>
+ <tr><td><b>KSFD</b>＋数字9桁</td><td>快速发货（配送業者）</td><td>集荷→送货中（配達）→完了（完成）を表示。専用サイトへの案内付き</td></tr>
+ <tr><td><b>WQYIOXRY</b>＋数字</td><td>日本中速</td><td>追跡に10秒。スピナー表示のあと結果を表示</td></tr>
+ </table></div></div>
+ <div class="card"><h2>入力のコツ</h2>
+ <p class="guide">・1行に1コード（改行で区切る）<br>・小文字でも大丈夫（自動で大文字にします）<br>・同じコードを2回入れても1件にまとめます<br>・空の行は無視します</p>
+ <p class="warn" style="margin-top:12px">輸送エクスペディ・快速发货・日本中速は追跡のみです。発送はできません。発送は荷急運輸からお願いします。</p>
+ <a class="btn yellow" style="margin-top:12px" href="https://shamir200612-netizen.github.io/j/" target="_blank" rel="noopener">荷急運輸を開く</a></div>
+</section>
+
+</div>
+
+<nav>
+<button data-nav="home" class="on" onclick="showPage('home')">ホーム</button>
+<button data-nav="track" onclick="showPage('track')">追跡</button>
+<button data-nav="account" onclick="showPage('account')">アカウント</button>
+<button data-nav="guide" onclick="showPage('guide')">案内</button>
+</nav>
+
+<script>
+
+const GAS_URL='https://script.google.com/macros/s/AKfycbxLj77EG5YHf1d--ONsfyz1t_ZEkiFQta4HvF76bQGggmYNqjTXGD7SYGVJylhsjMH7IQ/exec';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='page-'+p));document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('on',x.dataset.nav===p));window.scrollTo({top:0,behavior:'smooth'});}
+function msg(id,text,type){const e=$(id);if(!e)return;e.textContent=text;e.className='msg '+(type||'ok');}
+function fmt(t){const d=new Date(t);return isNaN(d)?'':d.toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+async function gasGet(d){const r=await fetch(GAS_URL+'?'+new URLSearchParams(d));return r.json();}
+async function copyText(text,msgId){try{await navigator.clipboard.writeText(text);if(msgId)msg(msgId,'コード「'+text+'」をコピーしました。');}catch(e){if(msgId)msg(msgId,'コピーできませんでした。コードを長押ししてコピーしてください：'+text,'err');}}
+/* ===== アカウント・認証 ===== */
+const ACC_KEY='trackingPortalAccount',LOGIN_KEY='trackingPortalLogin',FILE_KEY='trackingPortalFile';
+async function hash(text){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+let authDeadline=0,authTimerId=null,pending=null;
+function startTimer(){clearInterval(authTimerId);authDeadline=Date.now()+5*60*1000;const tick=()=>{const left=Math.max(0,authDeadline-Date.now());$('authTimer').textContent=left?'認証コードの残り有効時間：'+Math.floor(left/60000)+'分'+String(Math.floor(left%60000/1000)).padStart(2,'0')+'秒':'認証コードの有効期限が切れました。再送信してください。';if(!left)clearInterval(authTimerId);};tick();authTimerId=setInterval(tick,1000);}
+async function sendAuth(resend){
+ const nick=$('nick').value.trim(),email=$('email').value.trim(),pass=$('pass').value;
+ if(!nick||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||pass.length<6)return msg('accountMsg','ニックネーム、正しいメールアドレス、6文字以上のパスワードを入力してください。','err');
+ pending={nick:nick,email:email,passHash:await hash(pass)};
+ try{const r=await gasGet({action:'sendCode',email:email,purpose:'register'});if(r&&r.ok===false)throw new Error(r.message||'送信失敗');startTimer();msg('accountMsg',(resend?'認証コードを再送信しました。':'認証コードをメールで送りました。')+'メールを確認して6桁コードを入力してください。');}
+ catch(e){msg('accountMsg','認証コードの送信に失敗しました。理由：'+e.message,'err');}}
+async function verifyAuth(){
+ if(!pending)return msg('accountMsg','先に「認証コードを送る」を押してください。','err');
+ const code=$('authCode').value.trim();if(!/^\d{6}$/.test(code))return msg('accountMsg','6桁の認証コードを入力してください。','err');
+ try{const r=await gasGet({action:'verifyCode',email:pending.email,code:code});if(!r||!r.ok)return msg('accountMsg',(r&&r.message)||'認証コードが違います。','err');
+ localStorage.setItem(ACC_KEY,JSON.stringify({nick:pending.nick,email:pending.email,passHash:pending.passHash,verified:true}));
+ localStorage.setItem(LOGIN_KEY,pending.email);renderAccount();msg('accountMsg','登録が完了しました。ログイン中です。追跡へ進めます。');}
+ catch(e){msg('accountMsg','認証に失敗しました。通信を確認してもう一度お試しください。','err');}}
+async function login(){
+ const email=$('email').value.trim(),pass=$('pass').value;let a=null;try{a=JSON.parse(localStorage.getItem(ACC_KEY)||'null');}catch(e){}
+ if(!a||a.email!==email||a.passHash!==await hash(pass))return msg('accountMsg','メールアドレスまたはパスワードが違います。未登録の場合はアカウント作成から始めてください。','err');
+ localStorage.setItem(LOGIN_KEY,email);renderAccount();msg('accountMsg','ログインしました。');}
+function logout(){localStorage.removeItem(LOGIN_KEY);renderAccount();msg('accountMsg','ログアウトしました。');}
+function renderAccount(){let a=null;try{a=JSON.parse(localStorage.getItem(ACC_KEY)||'null');}catch(e){}const le=localStorage.getItem(LOGIN_KEY);$('accountState').textContent=a?(le===a.email?a.nick+' さんでログイン中です。':'登録済みです。ログインしてください。'):'まだアカウントがありません。';}
+/* ===== 安全なファイル送信（端末内保存のみ） ===== */
+function renderSavedFile(){let f=null;try{f=JSON.parse(localStorage.getItem(FILE_KEY)||'null');}catch(e){}
+ if(!f){$('savedFileInfo').textContent='保存済みのファイルはありません。';$('deleteFileBtn').style.display='none';$('filePreview').style.display='none';return;}
+ $('savedFileInfo').textContent='保存済み：「'+f.name+'」（'+Math.max(1,Math.round(f.size/1024))+'KB／'+fmt(f.savedAt)+'）外部へは送信していません。';
+ $('deleteFileBtn').style.display='block';
+ if(f.type&&f.type.indexOf('image/')===0){$('filePreview').src=f.data;$('filePreview').style.display='block';}else{$('filePreview').style.display='none';}}
+function saveFile(){
+ const f=$('fileInput').files[0];if(!f)return msg('fileMsg','ファイルを選んでください。','err');
+ if(['image/png','image/jpeg','image/webp','application/pdf'].indexOf(f.type)<0)return msg('fileMsg','画像（PNG・JPEG・WebP）またはPDFだけ保存できます。','err');
+ if(f.size>2*1024*1024)return msg('fileMsg','2MBまでのファイルにしてください。','err');
+ const reader=new FileReader();reader.onload=()=>{try{localStorage.setItem(FILE_KEY,JSON.stringify({name:f.name,type:f.type,size:f.size,data:reader.result,savedAt:Date.now()}));renderSavedFile();msg('fileMsg','「'+f.name+'」をこの端末内に保存しました。外部へは送信していません。');}catch(e){msg('fileMsg','保存できませんでした。端末の空き容量を確認してください。','err');}};
+ reader.onerror=()=>msg('fileMsg','ファイルを読み込めませんでした。','err');reader.readAsDataURL(f);}
+function deleteFile(){localStorage.removeItem(FILE_KEY);$('fileInput').value='';renderSavedFile();msg('fileMsg','保存したファイルを削除しました。');}
+
+const KAKYU_URL='https://shamir200612-netizen.github.io/j/';
+const WQ_STAGES=[['輸送エクスペディ','輸送受託'],['輸送エクスペディ','輸送先確定'],['輸送エクスペディ','輸送中'],['輸送エクスペディ','輸送完了'],['輸送エクスペディ','配送業者に引渡し'],['快速发货','集荷'],['快速发货','送货中（配達）'],['快速发货','完了（完成）']];
+const KSFD_STAGES=['集荷','送货中（配達）','完了（完成）'];
+/*PURE-START*/
+function parseCodes(text){
+ const seen={},out=[];
+ String(text||'').split(/\r?\n/).forEach(line=>{
+  const c=line.trim().toUpperCase().replace(/[\s-]/g,'');
+  if(c&&!seen[c]){seen[c]=1;out.push(c);}});
+ return out;}
+function classify(code){
+ const c=String(code||'').toUpperCase();
+ if(/^WQYIOXRY\d{6,12}$/.test(c))return{type:'WQYIOXRY',label:'日本中速',valid:true};
+ if(/^WQPUER\d{9}$/.test(c))return{type:'WQPUER',label:'輸送エクスペディ',valid:true};
+ if(/^KSFD\d{9}$/.test(c))return{type:'KSFD',label:'快速发货',valid:true};
+ if(/^NK\d{6,12}$/.test(c))return{type:'NK',label:'荷急運輸（国内）',valid:true};
+ if(/^DR\d{6,12}$/.test(c))return{type:'DR',label:'デリバリーナウ',valid:true};
+ if(/^CN\d{6,12}$/.test(c))return{type:'CN',label:'中国',valid:true};
+ const hints=[['WQYIOXRY','日本中速','WQYIOXRY＋数字'],['WQPUER','輸送エクスペディ','WQPUER＋数字9桁'],['KSFD','快速发货','KSFD＋数字9桁'],['NK','荷急運輸（国内）','NK＋数字'],['DR','デリバリーナウ','DR＋数字'],['CN','中国','CN＋数字']];
+ for(const h of hints){if(c.indexOf(h[0])===0)return{type:h[0],label:h[1],valid:false,hint:'形式は '+h[2]+' です。桁数を確認してください。'};}
+ return{type:'UNKNOWN',label:'判定できません',valid:false,hint:'対応コードは NK／DR／CN／WQPUER／KSFD／WQYIOXRY です。先頭の文字を確認してください。'};}
+/*PURE-END*/
+function cardHead(code,info){
+ return '<div class="result-head"><span class="typebadge'+(info.valid?'':' yellow')+'">'+esc(info.type)+' ・ '+esc(info.label)+'</span></div>'
+ +'<div class="code">'+esc(code)+'</div>';}
+function stepsHtml(stages,nowIdx){
+ return '<div class="steps">'+stages.map((s,i)=>{
+  const cls=(typeof nowIdx==='number')?(i<nowIdx?'done':(i===nowIdx?'now':'')):'';
+  return '<div class="step '+cls+'">'+(i+1)+'. '+esc(s)+'</div>';}).join('')+'</div>';}
+function setCard(i,html){const el=$('result-'+i);if(el)el.innerHTML=html;}
+async function runOne(code,i){
+ const info=classify(code);
+ if(!info.valid){
+  setCard(i,cardHead(code,info)+'<p class="status-now">コード形式を確認してください</p><p class="small">'+esc(info.hint)+'</p>');
+  return;}
+ if(info.type==='NK'||info.type==='DR'||info.type==='CN'){
+  setCard(i,cardHead(code,info)
+   +'<p class="status-now">'+esc(info.label)+'の追跡コードです</p>'
+   +'<p class="small">このコードの詳しい状況は荷急運輸の追跡画面で確認できます。下のボタンで荷急運輸を開き、このコードを入力してください。</p>'
+   +'<div class="row" style="margin-top:10px"><a class="btn" href="'+KAKYU_URL+'" target="_blank" rel="noopener">荷急運輸で追跡する</a>'
+   +'<button class="primary" onclick="copyText(\''+code+'\',\'trackMsg\')">コードをコピー</button></div>');
+  return;}
+ if(info.type==='WQPUER'){
+  setCard(i,cardHead(code,info)+'<div class="spinner-wrap"><div class="spinner"></div><p class="small">サーバーで状況を取得しています…</p></div>');
+  try{
+   const r=await gasGet({action:'transportTrack',code:code});
+   if(!r||!r.ok)throw new Error((r&&r.message)||'その追跡コードは見つかりませんでした。');
+   const idx=Math.min(Math.max(+r.statusIndex||0,0),7);
+   let h=cardHead(code,info)+'<p class="status-now">いま：'+esc(WQ_STAGES[idx][0])+'・'+esc(WQ_STAGES[idx][1])+'</p>'
+    +(r.item?'<p class="small">'+esc(r.item)+(r.size?'（'+esc(r.size)+'サイズ）':'')+(r.createdAt?'<br>受託：'+fmt(r.createdAt):'')+'</p>':'')
+    +'<div class="timeline">';
+   let last='';
+   WQ_STAGES.forEach((s,j)=>{
+    if(s[0]!==last){last=s[0];h+='<h3 style="margin:6px 0 10px">'+esc(s[0])+(s[0]==='快速发货'?'（配送業者）':'（中間追跡業者）')+'</h3>';}
+    h+='<div class="event '+(j<idx?'done':(j===idx?'now':''))+'"><div class="dot"></div><div><b>'+(j<5?(j+1):(j-4))+'. '+esc(s[1])+'</b><div class="small">'+(j<idx?'完了':(j===idx?'いまここ':'これから'))+'</div></div></div>';});
+   h+='</div><p class="small">輸送エクスペディは中間追跡業者です。ここから発送はできません。</p>';
+   setCard(i,h);
+  }catch(e){
+   setCard(i,cardHead(code,info)+'<p class="status-now">状況を取得できませんでした</p><p class="small">'+esc(e.message)+' 番号を確認してもう一度お試しください。</p>');
+  }
+  return;}
+ if(info.type==='KSFD'){
+  setCard(i,cardHead(code,info)+'<div class="spinner-wrap"><div class="spinner"></div><p class="small">快速发货の状況を確認しています…</p></div>');
+  let nowIdx=null,note='快速发货の流れは「集荷 → 送货中（配達）→ 完了（完成）」です。';
+  try{
+   const r=await gasGet({action:'transportTrack',code:code});
+   if(r&&r.ok&&typeof r.statusIndex==='number'){
+    if(r.statusIndex>=5)nowIdx=Math.min(r.statusIndex-5,2);
+    else note='まだ快速发货への引渡し前です。引渡し後に集荷から始まります。';
+   }
+  }catch(e){/* 取得できない場合は流れの案内を表示 */}
+  setCard(i,cardHead(code,info)
+   +'<p class="status-now">'+(nowIdx===null?'配送業者「快速发货」の追跡コードです':'いま：快速发货・'+KSFD_STAGES[nowIdx])+'</p>'
+   +stepsHtml(KSFD_STAGES,nowIdx)
+   +'<p class="small">'+esc(note)+' 快速发货は追跡のみで、発送はできません。</p>'
+   +'<a class="btn" style="margin-top:10px" href="../kaisoku/?code='+encodeURIComponent(code)+'" target="_blank" rel="noopener">快速发货専用サイトで追跡する</a>');
+  return;}
+ if(info.type==='WQYIOXRY'){
+  /* 日本中速：追跡に10秒。スピナーを10秒表示してから結果 */
+  setCard(i,cardHead(code,info)
+   +'<div class="spinner-wrap"><div class="spinner"></div>'
+   +'<p><b>日本中速で追跡しています…</b></p>'
+   +'<div class="count" id="count-'+i+'">10</div><p class="small">あと <span id="left-'+i+'">10</span> 秒</p>'
+   +'<div class="progress"><div id="bar-'+i+'"></div></div>'
+   +'<p class="small">日本中速の追跡には10秒かかります。このままお待ちください。他のコードは同時に表示されています。</p></div>');
+  const start=Date.now(),total=10000;
+  await new Promise(resolve=>{
+   const tick=()=>{
+    const elapsed=Date.now()-start;
+    const leftMs=Math.max(0,total-elapsed);
+    const leftSec=Math.ceil(leftMs/1000);
+    const c=$('count-'+i),l=$('left-'+i),b=$('bar-'+i);
+    if(c)c.textContent=leftSec;if(l)l.textContent=leftSec;
+    if(b)b.style.width=Math.min(100,elapsed/total*100)+'%';
+    if(elapsed>=total)resolve();else setTimeout(tick,100);};
+   tick();});
+  setCard(i,cardHead(code,info)
+   +'<p class="status-now">日本中速の追跡コードとして判定しました</p>'
+   +stepsHtml(['受付','中速輸送','配達','完了'],null)
+   +'<p class="small">10秒の追跡が完了しました。日本中速は追跡のみで、ここから発送はできません。詳しい配達状況は、コードを発行した案内（メール等）でも確認してください。</p>'
+   +'<button class="primary" style="width:100%;margin-top:10px" onclick="copyText(\''+code+'\',\'trackMsg\')">コードをコピー</button>');
+  return;}
+}
+async function trackAll(){
+ const codes=parseCodes($('codes').value);
+ if(!codes.length)return msg('trackMsg','追跡コードを1行に1件ずつ入力してください。','err');
+ $('trackMsg').className='msg';
+ const counts={};codes.forEach(c=>{const t=classify(c).type;counts[t]=(counts[t]||0)+1;});
+ const summaryText=Object.keys(counts).map(t=>t+' '+counts[t]+'件').join('／');
+ $('summary').innerHTML='<p class="guide" style="margin-top:12px"><b>'+codes.length+'件を同時に追跡中</b>（'+esc(summaryText)+'）<br><span id="doneCount">完了 0/'+codes.length+'</span></p>';
+ $('results').innerHTML=codes.map((c,i)=>'<div class="card inner" id="result-'+i+'">'+cardHead(c,classify(c))+'<p class="small">確認しています…</p></div>').join('');
+ saveHistory(codes);
+ const btn=$('trackBtn');btn.disabled=true;btn.textContent='追跡中…（WQYIOXRYは10秒）';
+ let done=0;
+ await Promise.allSettled(codes.map((c,i)=>runOne(c,i).then(()=>{done++;const d=$('doneCount');if(d)d.textContent='完了 '+done+'/'+codes.length;})));
+ btn.disabled=false;btn.textContent='全部同時に追跡する';
+ msg('trackMsg',codes.length+'件の追跡が完了しました。');
+}
+function saveHistory(codes){
+ let h=[];try{h=JSON.parse(localStorage.getItem('trackingPortalHistory')||'[]');}catch(e){}
+ codes.forEach(c=>{h=h.filter(x=>x!==c);h.unshift(c);});
+ localStorage.setItem('trackingPortalHistory',JSON.stringify(h.slice(0,20)));renderHistory();}
+function renderHistory(){
+ let h=[];try{h=JSON.parse(localStorage.getItem('trackingPortalHistory')||'[]');}catch(e){}
+ $('historyList').innerHTML=h.length?h.map(c=>'<button class="history-btn" onclick="useHistory(\''+c+'\')">'+esc(c)+'　'+esc(classify(c).label)+'</button>').join(''):'<p class="small">まだありません。</p>';}
+function useHistory(code){const cur=parseCodes($('codes').value);if(cur.indexOf(code)<0)$('codes').value=(cur.concat([code])).join('\n');showPage('track');}
+function clearHistory(){localStorage.removeItem('trackingPortalHistory');renderHistory();}
+renderAccount();renderSavedFile();renderHistory();
+(function(){
+ const q=new URLSearchParams(location.search);
+ const raw=q.get('codes')||q.get('code')||'';
+ if(raw){$('codes').value=raw.split(',').join('\n');showPage('track');trackAll();}
+})();
+
+</script></body></html>

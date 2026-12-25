@@ -282,13 +282,13 @@ async function runOne(code,i){
   try{
    const r=await gasGet({action:'transportTrack',code:code});
    if(!r||!r.ok)throw new Error((r&&r.message)||'その追跡コードは見つかりませんでした。');
-   const idx=Math.min(Math.max(+r.statusIndex||0,0),7);
-   let h=cardHead(code,info)+'<p class="status-now">いま：'+esc(WQ_STAGES[idx][0])+'・'+esc(WQ_STAGES[idx][1])+'</p>'
+   const idx=Math.min(Math.max(+r.statusIndex||0,0),7);const stages=(r.stages&&r.stages.length===8)?r.stages:WQ_STAGES;
+   let h=cardHead(code,info)+'<p class="status-now">いま：'+esc(stages[idx][0])+'・'+esc(stages[idx][1])+'</p>'
     +(r.item?'<p class="small">'+esc(r.item)+(r.size?'（'+esc(r.size)+'サイズ）':'')+(r.createdAt?'<br>受託：'+fmt(r.createdAt):'')+'</p>':'')
     +'<div class="timeline">';
    let last='';
-   WQ_STAGES.forEach((s,j)=>{
-    if(s[0]!==last){last=s[0];h+='<h3 style="margin:6px 0 10px">'+esc(s[0])+(s[0]==='快速发货'?'（配送業者）':'（中間追跡業者）')+'</h3>';}
+   stages.forEach((s,j)=>{
+    if(s[0]!==last){last=s[0];h+='<h3 style="margin:6px 0 10px">'+esc(s[0])+((s[0]==='快速发货'||s[0]==='日本中速')?'（配送業者）':'（中間追跡業者）')+'</h3>';}
     h+='<div class="event '+(j<idx?'done':(j===idx?'now':''))+'"><div class="dot"></div><div><b>'+(j<5?(j+1):(j-4))+'. '+esc(s[1])+'</b><div class="small">'+(j<idx?'完了':(j===idx?'いまここ':'これから'))+'</div></div></div>';});
    const d=deliveryInfo(code);h+='</div><p class="small">輸送エクスペディは中間追跡業者です。ここから発送はできません。引渡し後は配送業者「'+esc(d.company)+'」・'+esc(d.code)+'（'+esc(d.flow)+'）です。</p>'+mailBox(code,'exped','追跡番号')+(idx>=4?mailBox(d.code,d.kind,'配送業者の追跡コード'):'');
    setCard(i,h);
@@ -303,7 +303,7 @@ async function runOne(code,i){
    const r=await gasGet({action:'transportTrack',code:code});
    if(r&&r.ok&&typeof r.statusIndex==='number'){
     if(r.statusIndex>=5)nowIdx=Math.min(r.statusIndex-5,2);
-    else note='まだ快速发货への引渡し前です。引渡し後に集荷から始まります。';
+    else note='まだ快速发货への引渡し前です。引渡し後に集荷から始まります。'; if(r.parentCode)note+=' 輸送エクスペディ番号：'+r.parentCode+'。';
    }
   }catch(e){/* 取得できない場合は流れの案内を表示 */}
   setCard(i,cardHead(code,info)
@@ -320,6 +320,7 @@ async function runOne(code,i){
    +'<div class="count" id="count-'+i+'">10</div><p class="small">あと <span id="left-'+i+'">10</span> 秒</p>'
    +'<div class="progress"><div id="bar-'+i+'"></div></div>'
    +'<p class="small">日本中速の追跡には10秒かかります。このままお待ちください。他のコードは同時に表示されています。</p></div>');
+  const fetchP=gasGet({action:'transportTrack',code:code}).catch(()=>null);
   const start=Date.now(),total=10000;
   await new Promise(resolve=>{
    const tick=()=>{
@@ -331,10 +332,13 @@ async function runOne(code,i){
     if(b)b.style.width=Math.min(100,elapsed/total*100)+'%';
     if(elapsed>=total)resolve();else setTimeout(tick,100);};
    tick();});
+  const r=await fetchP;
+  const dIdx=(r&&r.ok&&typeof r.deliveryStatusIndex==='number')?r.deliveryStatusIndex:((r&&r.ok&&r.statusIndex>=5)?Math.min(r.statusIndex-5,2):null);
+  const CH=['集荷','配達中','配達完了'];
   setCard(i,cardHead(code,info)
-   +'<p class="status-now">日本中速の追跡コードとして判定しました</p>'
-   +stepsHtml(['集荷','配達中','配達完了'],null)
-   +'<p class="small">10秒の追跡が完了しました。日本中速は追跡のみで、ここから発送はできません。詳しい配達状況は、コードを発行した案内（メール等）でも確認してください。</p>'
+   +'<p class="status-now">'+(dIdx===null?'日本中速の追跡コードとして判定しました':(dIdx<0?'まだ日本中速への引渡し前です':'いま：日本中速・'+CH[dIdx]))+'</p>'
+   +stepsHtml(CH,(dIdx!==null&&dIdx>=0)?dIdx:null)
+   +'<p class="small">10秒の追跡が完了しました。'+(r&&r.ok?'サーバーで確認した現在の段階を表示しています。'+(r.parentCode?'輸送エクスペディ番号：'+esc(r.parentCode)+'。':''):'サーバーで段階を確認できませんでした。')+'日本中速は追跡のみで、ここから発送はできません。</p>'
    +'<a class="btn" style="margin-top:10px" href="../chusoku/?code='+encodeURIComponent(code)+'" target="_blank" rel="noopener">日本中速専用サイトで追跡する</a>'+mailBox(code,'chusoku','追跡コード'));
   return;}
 }

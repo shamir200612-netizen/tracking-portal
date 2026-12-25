@@ -92,7 +92,7 @@ img.preview{max-width:100%;height:auto;border-radius:14px;margin-top:10px;displa
  <div class="card"><h2>全コード同時追跡</h2>
  <p class="guide">1行に1コードずつ入力してください（NK／DR／CN／WQPUER／KSFD／WQYIOXRY）。「全部同時に追跡する」を押すと、全部のカードを同時に出して、それぞれ状況を表示します。WQYIOXRY（日本中速）だけ10秒かかります。</p>
  <label for="codes">追跡コード（1行に1件）</label>
- <textarea id="codes" placeholder="NK12345678&#10;DR87654321&#10;CN12345678&#10;WQPUER000000000&#10;KSFD000000000&#10;WQYIOXRY000000000" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea>
+ <textarea id="codes" placeholder="NK12345678&#10;DR87654321&#10;CN12345678&#10;WQPUER000000000&#10;KSFD000000000&#10;WQYIOXRY0000000000000" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea>
  <button id="trackBtn" class="primary" style="width:100%;margin-top:12px" onclick="trackAll()">全部同時に追跡する</button>
  <div id="trackMsg" class="msg"></div>
  <div id="summary"></div>
@@ -214,13 +214,13 @@ function parseCodes(text){
  return out;}
 function classify(code){
  const c=String(code||'').toUpperCase();
- if(/^WQYIOXRY\d{6,12}$/.test(c))return{type:'WQYIOXRY',label:'日本中速',valid:true};
+ if(/^WQYIOXRY\d{13}$/.test(c))return{type:'WQYIOXRY',label:'日本中速',valid:true};
  if(/^WQPUER\d{9}$/.test(c))return{type:'WQPUER',label:'輸送エクスペディ',valid:true};
  if(/^KSFD\d{9}$/.test(c))return{type:'KSFD',label:'快速发货',valid:true};
  if(/^NK\d{6,12}$/.test(c))return{type:'NK',label:'荷急運輸（国内）',valid:true};
  if(/^DR\d{6,12}$/.test(c))return{type:'DR',label:'デリバリーナウ',valid:true};
  if(/^CN\d{6,12}$/.test(c))return{type:'CN',label:'中国',valid:true};
- const hints=[['WQYIOXRY','日本中速','WQYIOXRY＋数字'],['WQPUER','輸送エクスペディ','WQPUER＋数字9桁'],['KSFD','快速发货','KSFD＋数字9桁'],['NK','荷急運輸（国内）','NK＋数字'],['DR','デリバリーナウ','DR＋数字'],['CN','中国','CN＋数字']];
+ const hints=[['WQYIOXRY','日本中速','WQYIOXRY＋数字13桁'],['WQPUER','輸送エクスペディ','WQPUER＋数字9桁'],['KSFD','快速发货','KSFD＋数字9桁'],['NK','荷急運輸（国内）','NK＋数字'],['DR','デリバリーナウ','DR＋数字'],['CN','中国','CN＋数字']];
  for(const h of hints){if(c.indexOf(h[0])===0)return{type:h[0],label:h[1],valid:false,hint:'形式は '+h[2]+' です。桁数を確認してください。'};}
  return{type:'UNKNOWN',label:'判定できません',valid:false,hint:'対応コードは NK／DR／CN／WQPUER／KSFD／WQYIOXRY です。先頭の文字を確認してください。'};}
 /*PURE-END*/
@@ -232,17 +232,50 @@ function stepsHtml(stages,nowIdx){
   const cls=(typeof nowIdx==='number')?(i<nowIdx?'done':(i===nowIdx?'now':'')):'';
   return '<div class="step '+cls+'">'+(i+1)+'. '+esc(s)+'</div>';}).join('')+'</div>';}
 function setCard(i,html){const el=$('result-'+i);if(el)el.innerHTML=html;}
+
+const KAKYU_GAS='https://script.google.com/macros/s/AKfycbyFtjfVOtmtih4NIq816uMWhNaC8BxTSctWM6u2RwJinpwdfFy91LBidZxuzE9Ujb15/exec';
+const STATUS={1:["荷物受付","確定","仕分け拠点での処理","発送","輸送中","配達店到着","配達中","配達完了"],2:["注文受理","確定","発送","輸送センター着","発送","お客様の国までのフライト待機","通関完了","フライト開始","お客様の国に到着","輸送中","集荷","配達中","配達失敗","配達中","配達済"],3:["注文確定","商品の確認","商品及び商品の集荷","配達中","ラストワンマイル配達","配達完了"]};
+function hash32(s){let h=2166136261;const x=String(s).toUpperCase();for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;return h>>>0;}
+function derived(prefix,seed){return prefix+String(hash32(prefix+":"+seed)%1000000000).padStart(9,"0");}
+function chusokuCode(wq){return "WQYIOXRY"+String(hash32("chusoku1:"+wq)%10000000).padStart(7,"0")+String(hash32("chusoku2:"+wq)%1000000).padStart(6,"0");}
+function deliveryInfo(wq){return hash32("branch:"+wq)%2===0?{company:"快速发货",code:derived("KSFD",wq),kind:"delivery",flow:"集荷→送货中（配達）→完了（完成）"}:{company:"日本中速",code:chusokuCode(wq),kind:"chusoku",flow:"集荷→配達中→配達完了"};}
+function mailBox(code,kind,label){let saved='';try{saved=localStorage.getItem('portal_mail')||'';}catch(e){}
+ return '<div style="margin-top:12px"><label style="font-size:13px;font-weight:700">'+esc(label)+'をメールで受け取る</label><div class="row" style="margin-top:6px"><input type="email" id="mail-'+esc(code)+'" placeholder="you@example.com" value="'+esc(saved)+'" style="flex:1"><button class="primary" onclick="sendMail(\''+esc(code)+'\',\''+esc(kind)+'\')">メールで送信</button></div><p class="small" id="mailmsg-'+esc(code)+'"></p></div>';}
+async function sendMail(code,kind){const inp=$('mail-'+code),m=$('mailmsg-'+code),email=inp?inp.value.trim():'';
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){if(m)m.textContent='メールアドレスを入力してください。';return;}
+ try{localStorage.setItem('portal_mail',email);}catch(e){}
+ if(m)m.textContent='メールを送信しています…';
+ try{const r=await gasGet({action:'sendTrackCode',email:email,code:code,kind:kind||''});
+  if(r&&r.ok){if(m)m.textContent='追跡番号 '+code+' をメールで送信しました。';return;}
+  throw new Error((r&&r.message)||'送信できませんでした');}
+ catch(e){if(m)m.textContent='メール送信に失敗しました。理由：'+e.message;}}
 async function runOne(code,i){
  const info=classify(code);
  if(!info.valid){
   setCard(i,cardHead(code,info)+'<p class="status-now">コード形式を確認してください</p><p class="small">'+esc(info.hint)+'</p>');
   return;}
  if(info.type==='NK'||info.type==='DR'||info.type==='CN'){
-  setCard(i,cardHead(code,info)
-   +'<p class="status-now">'+esc(info.label)+'の追跡コードです</p>'
-   +'<p class="small">このコードの詳しい状況は荷急運輸の追跡画面で確認できます。下のボタンで荷急運輸を開き、このコードを入力してください。</p>'
-   +'<div class="row" style="margin-top:10px"><a class="btn" href="'+KAKYU_URL+'" target="_blank" rel="noopener">荷急運輸で追跡する</a>'
-   +'<button class="primary" onclick="copyText(\''+code+'\',\'trackMsg\')">コードをコピー</button></div>');
+  setCard(i,cardHead(code,info)+'<div class="spinner-wrap"><div class="spinner"></div><p class="small">荷急運輸の状況を取得しています…</p></div>');
+  try{
+   const r=await fetch(KAKYU_GAS+'?action=get&code='+encodeURIComponent(code)).then(x=>x.json());
+   if(!r||!r.ok||!r.ship)throw new Error('その追跡コードは見つかりませんでした。');
+   const s=r.ship,list=STATUS[s.type]||STATUS[1],status=Math.min(Math.max(+s.status||1,1),list.length);
+   let h=cardHead(code,info)+'<p class="status-now">いま：'+status+'. '+esc(list[status-1])+'</p>'
+    +(s.delayed?'<p class="small" style="color:#b45309;font-weight:700">遅延中：'+esc(s.delayMessage||'配達が混雑により遅れております。')+'</p>':'')
+    +stepsHtml(list,status-1)
+    +'<p class="small">'+esc(s.item||'')+(s.from||s.to?'<br>'+esc(s.from||'')+' → '+esc(s.to||''):'')+'</p>';
+   const ti=list.findIndex(x=>String(x).includes('輸送中'));
+   const threshold=ti>=0?ti+1:(+s.type===3?4:999);
+   if(status>=threshold){
+    const wq=derived('WQPUER',code),d=deliveryInfo(wq);
+    h+='<div class="guide" style="margin-top:12px"><b>輸送業者は輸送エクスペディに変更されました。</b><br>新しい追跡番号：<b>'+esc(wq)+'</b><br>引渡し後は配送業者「'+esc(d.company)+'」（'+esc(d.code)+'）で配達まで追跡できます。</div>'
+     +mailBox(wq,'exped','新しい追跡番号')+mailBox(d.code,d.kind,'配送業者の追跡コード');
+   }
+   h+='<div class="row" style="margin-top:10px"><a class="btn" href="'+KAKYU_URL+'" target="_blank" rel="noopener">荷急運輸で開く</a><button class="primary" onclick="copyText(\''+code+'\',\'trackMsg\')">コードをコピー</button></div>';
+   setCard(i,h);
+  }catch(e){
+   setCard(i,cardHead(code,info)+'<p class="status-now">状況を取得できませんでした</p><p class="small">'+esc(e.message)+'</p><a class="btn" href="'+KAKYU_URL+'" target="_blank" rel="noopener">荷急運輸で追跡する</a>');
+  }
   return;}
  if(info.type==='WQPUER'){
   setCard(i,cardHead(code,info)+'<div class="spinner-wrap"><div class="spinner"></div><p class="small">サーバーで状況を取得しています…</p></div>');
@@ -257,7 +290,7 @@ async function runOne(code,i){
    WQ_STAGES.forEach((s,j)=>{
     if(s[0]!==last){last=s[0];h+='<h3 style="margin:6px 0 10px">'+esc(s[0])+(s[0]==='快速发货'?'（配送業者）':'（中間追跡業者）')+'</h3>';}
     h+='<div class="event '+(j<idx?'done':(j===idx?'now':''))+'"><div class="dot"></div><div><b>'+(j<5?(j+1):(j-4))+'. '+esc(s[1])+'</b><div class="small">'+(j<idx?'完了':(j===idx?'いまここ':'これから'))+'</div></div></div>';});
-   h+='</div><p class="small">輸送エクスペディは中間追跡業者です。ここから発送はできません。</p>';
+   const d=deliveryInfo(code);h+='</div><p class="small">輸送エクスペディは中間追跡業者です。ここから発送はできません。引渡し後は配送業者「'+esc(d.company)+'」・'+esc(d.code)+'（'+esc(d.flow)+'）です。</p>'+mailBox(code,'exped','追跡番号')+(idx>=4?mailBox(d.code,d.kind,'配送業者の追跡コード'):'');
    setCard(i,h);
   }catch(e){
    setCard(i,cardHead(code,info)+'<p class="status-now">状況を取得できませんでした</p><p class="small">'+esc(e.message)+' 番号を確認してもう一度お試しください。</p>');
@@ -277,7 +310,7 @@ async function runOne(code,i){
    +'<p class="status-now">'+(nowIdx===null?'配送業者「快速发货」の追跡コードです':'いま：快速发货・'+KSFD_STAGES[nowIdx])+'</p>'
    +stepsHtml(KSFD_STAGES,nowIdx)
    +'<p class="small">'+esc(note)+' 快速发货は追跡のみで、発送はできません。</p>'
-   +'<a class="btn" style="margin-top:10px" href="../kaisoku/?code='+encodeURIComponent(code)+'" target="_blank" rel="noopener">快速发货専用サイトで追跡する</a>');
+   +'<a class="btn" style="margin-top:10px" href="../kaisoku/?code='+encodeURIComponent(code)+'" target="_blank" rel="noopener">快速发货専用サイトで追跡する</a>'+mailBox(code,'delivery','追跡コード'));
   return;}
  if(info.type==='WQYIOXRY'){
   /* 日本中速：追跡に10秒。スピナーを10秒表示してから結果 */
@@ -300,9 +333,9 @@ async function runOne(code,i){
    tick();});
   setCard(i,cardHead(code,info)
    +'<p class="status-now">日本中速の追跡コードとして判定しました</p>'
-   +stepsHtml(['受付','中速輸送','配達','完了'],null)
+   +stepsHtml(['集荷','配達中','配達完了'],null)
    +'<p class="small">10秒の追跡が完了しました。日本中速は追跡のみで、ここから発送はできません。詳しい配達状況は、コードを発行した案内（メール等）でも確認してください。</p>'
-   +'<button class="primary" style="width:100%;margin-top:10px" onclick="copyText(\''+code+'\',\'trackMsg\')">コードをコピー</button>');
+   +'<a class="btn" style="margin-top:10px" href="../chusoku/?code='+encodeURIComponent(code)+'" target="_blank" rel="noopener">日本中速専用サイトで追跡する</a>'+mailBox(code,'chusoku','追跡コード'));
   return;}
 }
 async function trackAll(){

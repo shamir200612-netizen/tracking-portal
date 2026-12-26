@@ -70,6 +70,7 @@ nav button.on{background:#ffd93d}
 img.preview{max-width:100%;height:auto;border-radius:14px;margin-top:10px;display:none}
 .history-btn{width:100%;text-align:left;margin:6px 0;overflow-wrap:anywhere}
 @media(max-width:390px){.row,.grid{grid-template-columns:1fr}.steps.four{grid-template-columns:repeat(2,1fr)}nav button{font-size:11px}.wrap{padding:12px}.card{padding:15px}.logo{font-size:21px}}
+nav button[data-nav="account"],nav button[data-page="account"]{font-size:10px;line-height:1.25;padding-left:0;padding-right:0}
 </style></head><body><div class="wrap">
 
 <header><div class="logo">オール<span>トラック</span></div><div class="badge">全コード一括追跡</div></header>
@@ -80,7 +81,7 @@ img.preview{max-width:100%;height:auto;border-radius:14px;margin-top:10px;displa
  <p class="warn congestion-notice" style="margin-top:14px">12:00-14:00はサーバー混雑のため追跡に時間がかかる場合もあります。<span class="congestion-state"></span></p>
  <div class="card"><h2>何をしますか？</h2>
  <p class="guide">追跡コードを複数行まとめて入力できます。コードの種類は自動で判定し、種類ごとに案内します。</p>
- <div class="grid" style="margin-top:12px"><button class="primary" onclick="showPage('track')">追跡する</button><button class="blue" onclick="showPage('account')">アカウント</button></div>
+ <div class="grid" style="margin-top:12px"><button class="primary" onclick="showPage('track')">追跡する</button><button class="blue" onclick="showPage('account')">オールポートアカウント</button></div>
  <div class="grid" style="margin-top:10px"><button onclick="showPage('guide')">コードの案内</button><button onclick="showPage('account')">安全なファイル送信</button></div></div>
  <div class="card"><h2>対応コード</h2>
  <div class="steps four">
@@ -118,8 +119,8 @@ img.preview{max-width:100%;height:auto;border-radius:14px;margin-top:10px;displa
 </section>
 
 <section id="page-account" class="page">
- <div class="card"><h2>アカウント・認証</h2>
- <p class="guide">ニックネーム・メールアドレス・パスワード（6文字以上）を入力して「認証コードを送る」を押すと、認証コードをメールで送ります。コードは画面に表示されません。登録情報はこの端末内に保存されます。</p>
+ <div class="card"><h2>オールポートアカウント・認証</h2>
+ <p class="guide">オールポートアカウントは全サイト共通です。サイトごとに別々に作る必要はありません。ニックネーム・メールアドレス・パスワード（6文字以上）を入力して「認証コードを送る」を押すと、認証コードをメールで送ります。コードは画面に表示されません。登録情報はこの端末内に保存されます。</p>
  <div id="accountState" class="small" style="margin-top:10px"></div>
  <label for="nick">ニックネーム</label><input id="nick" autocomplete="nickname">
  <label for="email">メールアドレス</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
@@ -168,7 +169,7 @@ img.preview{max-width:100%;height:auto;border-radius:14px;margin-top:10px;displa
 <nav>
 <button data-nav="home" class="on" onclick="showPage('home')">ホーム</button>
 <button data-nav="track" onclick="showPage('track')">追跡</button>
-<button data-nav="account" onclick="showPage('account')">アカウント</button>
+<button data-nav="account" onclick="showPage('account')">オールポート<br>アカウント</button>
 <button data-nav="guide" onclick="showPage('guide')">案内</button>
 </nav>
 
@@ -182,7 +183,7 @@ function msg(id,text,type){const e=$(id);if(!e)return;e.textContent=text;e.class
 function fmt(t){const d=new Date(t);return isNaN(d)?'':d.toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});}
 async function gasGet(d){const r=await fetch(GAS_URL+'?'+new URLSearchParams(d));return r.json();}
 async function copyText(text,msgId){try{await navigator.clipboard.writeText(text);if(msgId)msg(msgId,'コード「'+text+'」をコピーしました。');}catch(e){if(msgId)msg(msgId,'コピーできませんでした。コードを長押ししてコピーしてください：'+text,'err');}}
-/* ===== アカウント・認証 ===== */
+/* ===== オールポートアカウント・認証 ===== */
 const ACC_KEY='trackingPortalAccount',LOGIN_KEY='trackingPortalLogin',FILE_KEY='trackingPortalFile';
 async function hash(text){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 let authDeadline=0,authTimerId=null,pending=null;
@@ -202,10 +203,10 @@ async function verifyAuth(){
  catch(e){msg('accountMsg','認証に失敗しました。通信を確認してもう一度お試しください。','err');}}
 async function login(){
  const email=$('email').value.trim(),pass=$('pass').value;let a=null;try{a=JSON.parse(localStorage.getItem(ACC_KEY)||'null');}catch(e){}
- if(!a||a.email!==email||a.passHash!==await hash(pass))return msg('accountMsg','メールアドレスまたはパスワードが違います。未登録の場合はアカウント作成から始めてください。','err');
+ if(!a||a.email!==email||a.passHash!==await hash(pass))return msg('accountMsg','メールアドレスまたはパスワードが違います。未登録の場合はオールポートアカウント作成から始めてください。','err');
  localStorage.setItem(LOGIN_KEY,email);renderAccount();msg('accountMsg','ログインしました。');}
 function logout(){localStorage.removeItem(LOGIN_KEY);renderAccount();msg('accountMsg','ログアウトしました。');}
-function renderAccount(){let a=null;try{a=JSON.parse(localStorage.getItem(ACC_KEY)||'null');}catch(e){}const le=localStorage.getItem(LOGIN_KEY);$('accountState').textContent=a?(le===a.email?a.nick+' さんでログイン中です。':'登録済みです。ログインしてください。'):'まだアカウントがありません。';}
+function renderAccount(){let a=null;try{a=JSON.parse(localStorage.getItem(ACC_KEY)||'null');}catch(e){}const le=localStorage.getItem(LOGIN_KEY);$('accountState').textContent=a?(le===a.email?a.nick+' さんでログイン中です。':'登録済みです。ログインしてください。'):'まだオールポートアカウントがありません。';}
 /* ===== 安全なファイル送信（端末内保存のみ） ===== */
 function renderSavedFile(){let f=null;try{f=JSON.parse(localStorage.getItem(FILE_KEY)||'null');}catch(e){}
  if(!f){$('savedFileInfo').textContent='保存済みのファイルはありません。';$('deleteFileBtn').style.display='none';$('filePreview').style.display='none';return;}

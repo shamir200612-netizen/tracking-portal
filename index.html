@@ -71,7 +71,35 @@ img.preview{max-width:100%;height:auto;border-radius:14px;margin-top:10px;displa
 .history-btn{width:100%;text-align:left;margin:6px 0;overflow-wrap:anywhere}
 @media(max-width:390px){.row,.grid{grid-template-columns:1fr}.steps.four{grid-template-columns:repeat(2,1fr)}nav button{font-size:11px}.wrap{padding:12px}.card{padding:15px}.logo{font-size:21px}}
 nav button[data-nav="account"],nav button[data-page="account"]{font-size:10px;line-height:1.25;padding-left:0;padding-right:0}
-</style></head><body><div class="wrap">
+</style><style>
+/* === 統一大幅改修 2026-12-28 === */
+:root{--u-yellow:#ffd400;--u-blue:#29b6f6;--u-sky:#e8f7ff;--u-ink:#17324a;--u-line:#cfeaf8}
+body{background:linear-gradient(180deg,#dff3ff 0,#fff 52%)!important;color:var(--u-ink);font-size:15px;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 110px}
+.card,.panel{background:#fff;border:1px solid var(--u-line)!important;border-radius:18px!important;box-shadow:0 8px 24px rgba(23,50,74,.08);padding:18px;margin-bottom:16px}
+.hero{background:linear-gradient(120deg,var(--u-yellow),#fff3a6 58%,#c9efff)!important;border-radius:20px!important;padding:24px 20px!important;box-shadow:0 10px 28px rgba(23,50,74,.12)}
+.hero h1{font-size:26px;line-height:1.35}
+button,.btn{border-radius:999px!important;font-weight:800;min-height:44px}
+input,textarea,select{border:2px solid var(--u-line)!important;border-radius:12px!important;padding:12px!important;font-size:15px;background:#fff;width:100%;box-sizing:border-box}
+input:focus,textarea:focus,select:focus{outline:3px solid #ffe873;border-color:var(--u-blue)!important}
+.u-top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:3px solid var(--u-yellow);padding:10px 14px}
+.u-top-in{max-width:760px;margin:auto;display:flex;align-items:center;gap:10px}
+.u-logo{background:var(--u-yellow);border-radius:12px;padding:6px 10px;font-weight:900}
+.u-name{font-weight:900;font-size:17px}.u-sub{font-size:12px;color:#5b7387}
+.u-guide{max-width:760px;margin:14px auto 0;padding:0 14px;box-sizing:border-box}
+.u-guide-in{background:#fff;border:2px dashed var(--u-blue);border-radius:16px;padding:14px 16px}
+.u-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.u-step{background:var(--u-sky);border-radius:12px;padding:10px;font-size:13px;font-weight:700;text-align:center}
+.u-step b{display:block;font-size:15px}
+.u-manual{background:#fff8d6;border:1px solid #ffe082;border-radius:12px;padding:10px 12px;font-weight:800;margin-top:10px;font-size:13px}
+.code,.latest-code-big{display:block!important;background:#fffbe6!important;border:3px solid var(--u-yellow)!important;border-radius:16px!important;padding:16px 12px!important;margin:12px 0!important;font-size:clamp(20px,6vw,30px)!important;font-weight:900!important;letter-spacing:.02em;text-align:center;word-break:break-all;cursor:pointer}
+.u-item-badge{display:inline-block;background:var(--u-sky);border:1px solid var(--u-line);border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px;margin:4px 4px 4px 0}
+nav,.bottom-nav{box-shadow:0 -6px 20px rgba(23,50,74,.10)}
+@media(max-width:520px){.u-steps{grid-template-columns:1fr}.hero h1{font-size:23px}.wrap{padding-left:10px;padding-right:10px}}
+</style></head><body>
+<div class="u-top"><div class="u-top-in"><span class="u-logo">追跡</span><span><span class="u-name">オールトラック</span><br><span class="u-sub">全コード一括追跡。メールでも全部表示できます。</span></span></div></div>
+<div class="u-guide"><div class="u-guide-in"><b>かんたん案内</b><div class="u-steps"><div class="u-step"><b>1 入力</b>コード、またはメールで全部表示</div><div class="u-step"><b>2 最新コード</b>いちばん新しいコード1つだけ大きく表示</div><div class="u-step"><b>3 状況確認</b>商品名・注文番号でどの荷物か確認</div></div><div class="u-manual">配達完了だけは自動で進みません。管理側で手動確定します。</div></div></div>
+<div class="wrap">
 
 <header><div class="logo">オール<span>トラック</span></div><div class="badge">全コード一括追跡</div></header>
 
@@ -105,6 +133,13 @@ nav button[data-nav="account"],nav button[data-page="account"]{font-size:10px;li
 </section>
 
 <section id="page-track" class="page">
+ <div class="card"><h2>メールアドレスで自分の荷物を全部表示</h2>
+ <p class="guide">注文したときのメールアドレスを入れるだけで、自分の荷物が全部出ます。コードを覚えていなくても大丈夫。下のコード入力での追跡もそのまま使えます（両方OK）。</p>
+ <label for="myEmail">メールアドレス</label>
+ <input id="myEmail" type="email" autocomplete="email" placeholder="you@example.com">
+ <button id="myBtn" class="primary" style="width:100%;margin-top:12px" onclick="loadMyParcels()">自分の荷物を全部表示</button>
+ <div id="myMsg" class="msg"></div>
+ <div id="myParcels"></div></div>
  <div class="card"><h2>オールトラックで一括追跡</h2>
  <p class="guide">この会社で作ったすべてのコードの追跡がここで一括でできます。1行に1コードずつ入力してください（NK／DR／CN／WQPUER／KJKC／KSFD／WQYIOXRY）。複数のコードも、一個一個丁寧に順番に確認して結果を表示します。KJKC（可交付库存公司）は13秒、WQYIOXRY（日本中速）は10秒かかります。</p>
  <p class="warn congestion-notice" style="margin-top:12px">12:00-14:00はサーバー混雑のため追跡に時間がかかる場合もあります。<span class="congestion-state"></span></p>
@@ -453,6 +488,31 @@ async function runOne(code,i,order){
    +latestBoxHtml(code,'chusoku','日本中速',dIdx===null?'配達業者に引き渡されました':dIdx<0?'配達業者へ引き渡し中です':dIdx===0?'配達業者が集荷しました':dIdx===1?'配達中です':'配達が完了しました',(r&&r.ok&&r.parentCode?'輸送エクスペディのコード：'+esc(r.parentCode)+'<br>':'')+'日本中速は追跡のみで、発送はできません。'));
   return;}
 }
+let myParcelCodes=[];
+async function loadMyParcels(){
+ const email=$('myEmail').value.trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return msg('myMsg','メールアドレスを入力してください。','err');
+ try{localStorage.setItem('portal_mail',email);}catch(e){}
+ const btn=$('myBtn');btn.disabled=true;btn.textContent='荷物を探しています…';
+ try{
+  const r=await gasGet({action:'myParcels',email:email});
+  if(!r||!r.ok)throw new Error((r&&r.message)||'取得できませんでした');
+  const list=r.parcels||[];
+  myParcelCodes=list.map(x=>x.trackingNo).filter(Boolean);
+  if(!list.length){$('myParcels').innerHTML='';msg('myMsg','このメールアドレスの荷物は見つかりませんでした。注文時のアドレスか確認してください。','err');return;}
+  msg('myMsg','荷物が'+list.length+'件見つかりました。');
+  $('myParcels').innerHTML=(myParcelCodes.length?'<button class="blue" style="width:100%;margin-top:12px" onclick="trackMyParcels()">全部まとめて追跡する（'+myParcelCodes.length+'件）</button>':'')
+   +list.map(x=>'<div class="card inner"><span class="typebadge">'+esc(x.statusName||'')+'</span>'
+    +'<p class="status-now">'+esc(x.itemName||'荷物')+'</p>'
+    +'<p class="small">注文番号：'+esc(x.orderNo)+(x.createdAt?'／注文：'+fmt(x.createdAt):'')+'</p>'
+    +(x.trackingNo?'<div class="code">'+esc(x.trackingNo)+'</div>'
+      +'<button class="primary" style="width:100%;margin-top:10px" onclick="trackOneParcel(\''+esc(x.trackingNo)+'\')">この荷物を追跡する</button>'
+      :'<p class="small">追跡コードは発送準備のときに発行されます。</p>')
+    +'</div>').join('');
+ }catch(e){msg('myMsg','取得に失敗しました。理由：'+e.message,'err');}
+ finally{btn.disabled=false;btn.textContent='自分の荷物を全部表示';}}
+function trackOneParcel(code){$('codes').value=code;trackAll();}
+function trackMyParcels(){$('codes').value=myParcelCodes.join('\n');trackAll();}
 async function trackAll(){
  const codes=parseCodes($('codes').value);
  if(!codes.length)return msg('trackMsg','追跡コードを1行に1件ずつ入力してください。','err');
@@ -486,6 +546,7 @@ function renderHistory(){
  $('historyList').innerHTML=h.length?h.map(c=>'<button class="history-btn" onclick="useHistory(\''+c+'\')">'+esc(c)+'　'+esc(classify(c).label)+'</button>').join(''):'<p class="small">まだありません。</p>';}
 function useHistory(code){const cur=parseCodes($('codes').value);if(cur.indexOf(code)<0)$('codes').value=(cur.concat([code])).join('\n');showPage('track');}
 function clearHistory(){localStorage.removeItem('trackingPortalHistory');renderHistory();}
+try{$('myEmail').value=localStorage.getItem('portal_mail')||'';}catch(e){}
 renderAccount();renderSavedFile();renderHistory();renderCongestionNotices();setInterval(renderCongestionNotices,60000);
 (function(){
  const q=new URLSearchParams(location.search);
@@ -493,4 +554,23 @@ renderAccount();renderSavedFile();renderHistory();renderCongestionNotices();setI
  if(raw){$('codes').value=raw.split(',').join('\n');showPage('track');trackAll();}
 })();
 
-</script></body></html>
+</script>
+<script>
+/* 統一改修: 最新コード強調・商品/注文バッジ */
+(function(){
+ var re=/^(NK|DR|CN)\d{8}$|^WQPUER\d{9}$|^KSFD\d{9}$|^KJKC\d{9}$|^WQYIOXRY\d{13}$/;
+ function enhance(root){
+  (root||document).querySelectorAll('*').forEach(function(el){
+   if(el.children.length===0){var t=(el.textContent||'').trim();if(re.test(t))el.classList.add('latest-code-big');}
+  });
+  (root||document).querySelectorAll('.card,.panel,[id*="result"],[id*="Result"]').forEach(function(card){
+   if(card.dataset.uBadged)return;var t=card.textContent||'';var m=t.match(/BS\d{8,}/);
+   if(m){card.dataset.uBadged='1';var b=document.createElement('span');b.className='u-item-badge';b.textContent='注文番号 '+m[0];card.prepend(b);}
+  });
+ }
+ enhance(document);
+ new MutationObserver(function(){enhance(document)}).observe(document.body,{childList:true,subtree:true});
+ document.addEventListener('click',function(e){var el=e.target.closest('.latest-code-big,.code');if(el&&navigator.clipboard){navigator.clipboard.writeText(el.textContent.trim());el.title='コピーしました';}});
+})();
+</script>
+</body></html>
